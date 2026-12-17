@@ -1,5 +1,5 @@
 // Cache everything on install so the app works with no internet.
-const CACHE = 'egp-v1';
+const CACHE = 'egp-v2';
 const FILES = [
   './', 'index.html', 'style.css', 'app.js', 'stack.js', 'manifest.json',
   'vendor/ort.wasm.min.js', 'vendor/ort-wasm-simd-threaded.wasm', 'vendor/ort-wasm-simd-threaded.mjs',
