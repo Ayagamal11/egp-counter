@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عدّاد الجنيه</title>
+<meta name="description" content="عدّ العملات المصرية بالكاميرا من غير نت">
+<meta name="theme-color" content="#0b4f6c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عدّاد الجنيه">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>عدّاد الجنيه</h1>
+  <span id="net" class="pill">جاهز أوفلاين</span>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button id="tabSpread" role="tab" aria-selected="true">فلوس مفرودة</button>
+  <button id="tabStack" role="tab" aria-selected="false">رزمة فوق بعض</button>
+</nav>
+
+<div id="spreadMode">
+<section class="cam" id="cam">
+  <video id="video" playsinline muted autoplay></video>
+  <img id="still" alt="" hidden>
+  <canvas id="overlay"></canvas>
+  <div id="camMsg" class="camMsg">جاري تحميل الموديل…</div>
+</section>
+
+<section class="panel">
+  <div class="total">
+    <div>
+      <small id="modeLabel">مباشر من الكاميرا</small>
+      <b id="sum">0</b> <span>جنيه</span>
+    </div>
+    <div class="count" id="cnt">0 ورقة</div>
+  </div>
+  <ul id="rows" class="rows"></ul>
+
+  <div class="btns">
+    <button id="freeze" class="primary" disabled>ثبّت الصورة</button>
+    <button id="resume" hidden>رجوع للكاميرا</button>
+    <label class="btn" for="file">صورة من الجاليري<input id="file" type="file" accept="image/*"></label>
+    <button id="startCam" hidden>شغّل الكاميرا</button>
+    <button id="speak">اقرأ الإجمالي</button>
+  </div>
+  <p class="hint" id="hint">افرد الورق جنب بعض في نور كويس، وخلّي الكاميرا فوقه. لما العدد يثبت دوس «ثبّت الصورة» وصحّح بـ + و − لو لزم.</p>
+</section>
+</div>
+
+<div id="stackMode" hidden>
+<section class="cam stackCam">
+  <canvas id="stackCanvas"></canvas>
+  <div id="stackMsg" class="camMsg">صوّر جنب الرزمة من قريب</div>
+</section>
+<div id="stripWrap" class="strip" dir="ltr" hidden><canvas id="strip"></canvas></div>
+<section class="panel">
+  <div class="btns">
+    <label class="btn primary" for="stackCamIn">صوّر الرزمة<input id="stackCamIn" type="file" accept="image/*" capture="environment"></label>
+    <label class="btn" for="stackFile">صورة من الجاليري<input id="stackFile" type="file" accept="image/*"></label>
+  </div>
+  <div class="total" style="margin-top:12px">
+    <div>
+      <small>إجمالي الرزمة</small>
+      <b id="ssum">0</b> <span>جنيه</span>
+    </div>
+    <div class="count"><span id="scnt">0</span> ورقة</div>
+  </div>
+  <div class="srow">
+    <label for="sden">الفئة</label>
+    <select id="sden"></select>
+    <div class="qty"><button id="sminus" aria-label="أقل">−</button><button id="splus" aria-label="أكتر">+</button></div>
+  </div>
+  <p class="hint" id="srange"></p>
+  <div class="btns"><button id="spush" class="primary" disabled>أضف الرزمة للمجموع</button></div>
+  <p class="hint">١- صوّر جنب الرزمة من قريب وفي نور كويس، بحيث حروف الورق تبان خطوط.<br>٢- اسحب بصباعك خط من أول ورقة فوق لآخر ورقة تحت.<br>٣- كل شرطة حمرا = ورقة. في الشريط المكبّر تحت الصورة اضغط على شرطة غلط تشيلها، أو على مكان فاضي تضيف واحدة.<br>العدّ في الوضع ده تقريبي، فراجع الشريط قبل ما تعتمد الرقم. الرزم المقفولة من البنك (١٠٠ ورقة) عدّها من الشريط بتاعها.</p>
+</section>
+</div>
+
+<section class="panel">
+  <h2>المجموع على أكتر من دفعة</h2>
+  <div class="tally">
+    <div>الإجمالي: <b id="tsum">0</b> جنيه</div>
+    <div class="btns">
+      <button id="push" class="primary" disabled>أضف الدفعة دي</button>
+      <button id="undo">تراجع</button>
+      <button id="clear">صفّر</button>
+    </div>
+  </div>
+  <ol id="hist" class="hist"></ol>
+</section>
+
+<section class="panel small">
+  <label class="row"><span>حساسية التعرّف</span><input id="conf" type="range" min="20" max="80" value="45"><output id="confOut">45%</output></label>
+  <p>الفئات: ٥ و١٠ و٢٠ و٥٠ و١٠٠ و٢٠٠ جنيه، وجنيه ورق. ١٠ و٢٠ القديمة والبلاستيك الجديدة الاتنين. العملات المعدن و٥٠ و٢٥ قرش لسه مش مدعومة.</p>
+  <p>كل الشغل بيحصل على الموبايل نفسه. الصور مش بتتبعت لأي مكان.</p>
+</section>
+
+<script src="vendor/ort.wasm.min.js"></script>
+<script src="stack.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
